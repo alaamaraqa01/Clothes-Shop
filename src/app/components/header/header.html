@@ -1,0 +1,165 @@
+
+<header class="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
+  <div class="bg-accent text-center text-[11px] font-medium tracking-wide text-white">
+    <p class="shell py-2">
+      Free shipping over $75
+      <span class="mx-2 opacity-40">·</span>
+      Code VELORA10
+      <span class="mx-2 opacity-40">·</span>
+      Demo checkout, no charge
+    </p>
+  </div>
+  <div class="shell flex items-center gap-3 py-3 md:gap-5">
+        <button type="button" class="icon-btn lg:hidden" (click)="ui.toggleNav()" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M4 7h16M4 12h16M4 17h12" />
+      </svg>
+    </button>
+    <a routerLink="/" class="font-display text-[1.65rem] leading-none tracking-tight">VELORA</a>
+    <form class="relative mx-auto hidden min-w-0 max-w-xl flex-1 md:block" (submit)="submitSearch($event)">
+      <label class="sr-only" for="store-search">Search clothes</label>
+      <input
+        id="store-search"
+        type="search"
+        name="q"
+        placeholder="Search hoodies, Real Madrid, pants..."
+        class="field pr-12"
+        [value]="query()"
+        (input)="onQuery($event)"
+        (focus)="searchFocused.set(true)"
+        (blur)="searchFocused.set(false)"
+      />
+      <button type="submit" class="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center" aria-label="Search">
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="6" />
+          <path d="M16 16l4 4" />
+        </svg>
+      </button>
+      @if (searchFocused() && suggestions().length) {
+        <ul class="absolute z-20 mt-2 w-full overflow-hidden rounded-2xl border border-line bg-white shadow-lg">
+          @for (item of suggestions(); track item.id) {
+            <li>
+              <a
+                class="block px-4 py-2.5 text-sm hover:bg-sand"
+                [routerLink]="['/product', item.slug]"
+                (mousedown)="$event.preventDefault()"
+              >
+                {{ item.name }}
+              </a>
+            </li>
+          }
+          <li>
+            <button type="submit" class="block w-full px-4 py-2.5 text-left text-sm font-semibold">
+              See all results
+            </button>
+          </li>
+        </ul>
+      }
+    </form>
+    <div class="ml-auto flex items-center gap-1">
+          <a routerLink="/wishlist" class="icon-btn relative" aria-label="Wishlist">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M12 20.2s-6.7-4.3-9.1-8.2C1.2 9.2 2.5 6 5.8 5.7c2 .3 3.4 1.6 4.2 2.8.8-1.2 2.2-2.5 4.2-2.8 3.3.3 4.6 3.5 2.9 6.3-2.4 3.9-9.1 8.2-9.1 8.2z" />
+        </svg>
+        @if (wishlist.ready() && wishlist.ids().length) {
+          <span class="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-sale px-1 text-[10px] font-bold text-white">
+            {{ wishlist.ids().length }}
+          </span>
+        }
+      </a>
+          <button type="button" class="icon-btn relative" (click)="ui.openCart()" aria-label="Open cart">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M6 8h12l-1 12H7L6 8z" />
+          <path d="M9 8V7a3 3 0 0 1 6 0v1" />
+        </svg>
+        @if (cart.ready() && cart.count()) {
+          <span class="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-ink px-1 text-[10px] font-bold text-white">
+            {{ cart.count() }}
+          </span>
+        }
+      </button>
+    </div>
+  </div>
+  <div class="shell pb-3 md:hidden">
+    <form class="relative" (submit)="submitSearch($event)">
+      <label class="sr-only" for="store-search-mobile">Search clothes</label>
+      <input
+        id="store-search-mobile"
+        type="search"
+        placeholder="Search the store"
+        class="field"
+        [value]="query()"
+        (input)="onQuery($event)"
+        (focus)="searchFocused.set(true)"
+        (blur)="searchFocused.set(false)"
+      />
+      @if (searchFocused() && suggestions().length) {
+        <ul class="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-2xl border border-line bg-white shadow-lg">
+          @for (item of suggestions(); track item.id) {
+            <li>
+              <a class="block px-4 py-2.5 text-sm" [routerLink]="['/product', item.slug]" (mousedown)="$event.preventDefault()">
+                {{ item.name }}
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </form>
+  </div>
+      <nav class="shell hidden items-center gap-1 border-t border-line py-2 lg:flex" aria-label="Categories">
+        @for (category of catalog.categories; track category.slug) {
+          @if (category.slug === 'football') {
+            <div class="group relative">
+              <a routerLink="/c/football" routerLinkActive="tab-on" class="tab">
+                Football
+              </a>
+          <div class="pointer-events-none absolute left-0 top-full z-30 w-[28rem] opacity-0 transition group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
+            <div class="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-white p-3 shadow-lg">
+              <a routerLink="/c/football" class="col-span-2 rounded-xl px-3 py-2 text-sm hover:bg-sand">All club shirts</a>
+              @for (club of catalog.clubs; track club.slug) {
+                <a [routerLink]="['/c/football', club.slug]" class="rounded-xl px-3 py-2 text-sm hover:bg-sand">
+                  {{ club.name }}
+                </a>
+              }
+            </div>
+          </div>
+        </div>
+      } @else {
+            <a [routerLink]="['/c', category.slug]" routerLinkActive="tab-on" class="tab">
+              {{ category.name }}
+            </a>
+      }
+    }
+  </nav>
+</header>
+
+@if (ui.navOpen()) {
+  <div class="fixed inset-0 z-50 lg:hidden">
+    <button type="button" class="absolute inset-0 bg-black/40" aria-label="Close menu" (click)="ui.closeNav()"></button>
+    <aside class="absolute inset-y-0 left-0 flex w-[min(100%,22rem)] flex-col overflow-y-auto bg-paper p-5">
+      <div class="mb-6 flex items-center justify-between">
+        <p class="font-display text-3xl">VELORA</p>
+        <button type="button" class="grid h-10 w-10 place-items-center" (click)="ui.closeNav()" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <nav class="grid gap-1" aria-label="Mobile">
+        @for (category of catalog.categories; track category.slug) {
+              <a [routerLink]="['/c', category.slug]" routerLinkActive="tab-on" class="tab justify-start text-base">
+            {{ category.name }}
+          </a>
+        }
+      </nav>
+      <p class="mb-2 mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-muted">Club shirts</p>
+      <div class="grid gap-1">
+        @for (club of catalog.clubs; track club.slug) {
+          <a [routerLink]="['/c/football', club.slug]" class="rounded-xl px-3 py-2 text-sm hover:bg-sand">
+            {{ club.name }}
+          </a>
+        }
+      </div>
+    </aside>
+  </div>
+}

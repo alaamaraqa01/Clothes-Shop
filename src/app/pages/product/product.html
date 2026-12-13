@@ -1,0 +1,213 @@
+
+@if (catalog.loading()) {
+  <p class="shell py-16 text-sm text-muted">Loading this piece…</p>
+} @else if (catalog.failed()) {
+  <p class="shell py-16 text-sm">The catalog is unavailable right now. Refresh the page to try again.</p>
+} @else if (product(); as item) {
+  <article class="shell py-8 pb-28 md:pb-8">
+    <nav class="text-sm text-muted" aria-label="Breadcrumb">
+      <a routerLink="/" class="hover:underline">Home</a>
+      <span aria-hidden="true"> / </span>
+      <a [routerLink]="['/c', item.category]" class="hover:underline">{{ categoryName() }}</a>
+      @if (clubName()) {
+        <span aria-hidden="true"> / </span>
+        <a [routerLink]="['/c/football', item.club]" class="hover:underline">{{ clubName() }}</a>
+      }
+      <span aria-hidden="true"> / </span>
+      <span class="text-ink">{{ item.name }}</span>
+    </nav>
+
+    <div class="mt-6 grid items-start gap-8 lg:grid-cols-2">
+      <div class="overflow-hidden rounded-[2rem] bg-sand ring-1 ring-line lg:sticky lg:top-36">
+        <div class="aspect-[4/5]">
+          <app-product-visual [source]="item" [tint]="selectedColor()?.hex" />
+        </div>
+      </div>
+
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-muted">{{ item.gender }} · {{ categoryName() }}</p>
+        <h1 class="mt-2 font-display text-5xl leading-none">{{ item.name }}</h1>
+        @if (item.reviewCount > 0) {
+          <div class="mt-3 flex items-center gap-2 text-sm">
+            <app-stars [rating]="item.rating" />
+            <span class="text-muted">{{ item.rating }} · {{ item.reviewCount }} reviews</span>
+          </div>
+        }
+        <p class="mt-4 flex items-baseline gap-3">
+          <span class="text-2xl font-semibold" [class.text-sale]="sale()">{{ item.price | money }}</span>
+          @if (item.compareAtPrice) {
+            <span class="text-muted line-through">{{ item.compareAtPrice | money }}</span>
+          }
+          @if (sale(); as percent) {
+            <span class="rounded-full bg-sale px-2 py-0.5 text-xs font-bold text-white">-{{ percent }}%</span>
+          }
+        </p>
+        <p class="mt-4 max-w-lg text-sm leading-6 text-muted">{{ item.description }}</p>
+
+        <div class="mt-6">
+          <p class="text-sm font-semibold">Color · {{ color() }}</p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            @for (swatch of item.colors; track swatch.name) {
+              <button
+                type="button"
+                class="inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm"
+                [class.border-ink]="color() === swatch.name"
+                [class.border-line]="color() !== swatch.name"
+                [attr.aria-pressed]="color() === swatch.name"
+                (click)="color.set(swatch.name)"
+              >
+                <span class="h-4 w-4 rounded-full border border-black/10" [style.background]="swatch.hex"></span>
+                {{ swatch.name }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-semibold">Size</p>
+            <button type="button" class="text-sm underline" (click)="openGuide(guide)">Size guide</button>
+          </div>
+          <div class="mt-2 flex flex-wrap gap-2">
+            @for (option of item.sizes; track option) {
+              <button
+                type="button"
+                class="grid h-11 min-w-11 place-items-center rounded-full border px-3 text-sm"
+                [class.border-ink]="size() === option"
+                [class.bg-ink]="size() === option"
+                [class.text-white]="size() === option"
+                [class.border-line]="size() !== option"
+                [attr.aria-pressed]="size() === option"
+                (click)="chooseSize(option)"
+              >
+                {{ option }}
+              </button>
+            }
+          </div>
+          @if (sizeError()) {
+            <p class="mt-2 text-sm text-sale">Select a size to add this to your cart.</p>
+          }
+        </div>
+
+        <div class="mt-6 flex items-center gap-3">
+          <div class="inline-flex items-center rounded-full border border-line">
+            <button type="button" class="h-11 w-11" (click)="changeQty(-1)" aria-label="Decrease quantity">−</button>
+            <span class="min-w-6 text-center text-sm">{{ quantity() }}</span>
+            <button type="button" class="h-11 w-11" (click)="changeQty(1)" aria-label="Increase quantity">+</button>
+          </div>
+          @if (item.stock === 0) {
+            <p class="text-sm font-semibold">Sold out</p>
+          } @else {
+            <p class="text-sm text-muted">{{ item.stock }} in stock</p>
+          }
+        </div>
+
+        <div class="mt-6 hidden gap-3 md:flex">
+          <button type="button" class="btn btn-dark flex-1" [disabled]="item.stock === 0" (click)="addToCart()">
+            {{ item.stock === 0 ? 'Sold out' : 'Add to cart' }}
+          </button>
+          <button type="button" class="btn btn-line" (click)="toggleSaved()">
+            {{ saved() ? 'Saved' : 'Save' }}
+          </button>
+        </div>
+
+        <ul class="mt-8 grid gap-2 text-sm text-muted">
+          @for (detail of item.details; track detail) {
+            <li class="flex gap-2"><span aria-hidden="true">·</span> {{ detail }}</li>
+          }
+        </ul>
+
+        <details class="mt-6 border-t border-line py-4">
+          <summary class="cursor-pointer text-sm font-semibold">Shipping and returns</summary>
+          <p class="mt-2 text-sm leading-6 text-muted">
+            Free shipping over $75, otherwise $6.99. Unworn items can be returned within 30 days. This checkout is a demo and does not charge a card.
+          </p>
+        </details>
+
+        @if (item.reviews?.length) {
+          <section class="border-t border-line py-6">
+            <h2 class="text-lg font-semibold">Reviews</h2>
+            <div class="mt-4 grid gap-4">
+              @for (review of item.reviews; track $index) {
+                <figure class="rounded-2xl bg-white p-4">
+                  <app-stars [rating]="review.rating" />
+                  <blockquote class="mt-2 text-sm leading-6">{{ review.text }}</blockquote>
+                  <figcaption class="mt-2 text-xs text-muted">{{ review.name }}</figcaption>
+                </figure>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    </div>
+
+    @if (related().length) {
+      <section class="mt-16">
+        <h2 class="font-display text-4xl">You may also like</h2>
+        <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+          @for (relatedProduct of related(); track relatedProduct.id) {
+            <app-product-card [product]="relatedProduct" />
+          }
+        </div>
+      </section>
+    }
+
+    @if (recentlyViewed().length) {
+      <section class="mt-16">
+        <h2 class="font-display text-4xl">Recently viewed</h2>
+        <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+          @for (recentProduct of recentlyViewed(); track recentProduct.id) {
+            <app-product-card [product]="recentProduct" />
+          }
+        </div>
+      </section>
+    }
+  </article>
+
+  <div class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper p-3 md:hidden">
+    <button type="button" class="btn btn-dark w-full" [disabled]="item.stock === 0" (click)="addToCart()">
+      @if (item.stock === 0) {
+        Sold out
+      } @else {
+        Add to cart · {{ item.price | money }}
+      }
+    </button>
+  </div>
+
+  <dialog #guide class="w-[min(92vw,36rem)] rounded-3xl bg-paper p-6 backdrop:bg-black/40">
+    <div class="flex items-start justify-between gap-4">
+      <h2 class="font-display text-3xl">Size guide</h2>
+      <button type="button" class="text-sm underline" (click)="guide.close()">Close</button>
+    </div>
+    <p class="mt-2 text-sm text-muted">Body measurements for this demo. Between sizes, go up in hoodies and jackets.</p>
+    @if (item.category === 'pants') {
+      <table class="mt-4 w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-line text-xs uppercase tracking-wide text-muted">
+            <th class="py-2">Waist</th><th class="py-2">Waist</th><th class="py-2">Hip</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of pantGuide; track row.size) {
+            <tr class="border-b border-line/70"><td class="py-2">{{ row.size }}</td><td class="py-2">{{ row.waist }}</td><td class="py-2">{{ row.hip }}</td></tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <table class="mt-4 w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-line text-xs uppercase tracking-wide text-muted">
+            <th class="py-2">Size</th><th class="py-2">Chest</th><th class="py-2">Length</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of topGuide; track row.size) {
+            <tr class="border-b border-line/70"><td class="py-2">{{ row.size }}</td><td class="py-2">{{ row.chest }}</td><td class="py-2">{{ row.length }}</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+  </dialog>
+} @else {
+  <app-not-found />
+}

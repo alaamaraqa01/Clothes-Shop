@@ -6,23 +6,20 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { mountCatalogRoutes } from './server/catalog-routes';
+import { loadCatalog } from './server/live-catalog';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
-/**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
- */
+mountCatalogRoutes(app);
+
+void loadCatalog().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : 'Catalog warmup failed';
+  console.warn(message);
+});
 
 /**
  * Serve static files from /browser

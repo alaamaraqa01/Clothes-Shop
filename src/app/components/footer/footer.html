@@ -1,0 +1,45 @@
+
+<footer class="mt-16 border-t border-line bg-white/70">
+  <div class="shell grid gap-10 py-12 md:grid-cols-4">
+    <div class="md:col-span-1">
+      <p class="font-display text-3xl">VELORA</p>
+      <p class="mt-3 text-sm leading-6 text-muted">
+        Everyday clothes, sport layers, and club shirts. A demo store — nothing here is an official kit.
+      </p>
+    </div>
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Shop</p>
+      <ul class="mt-3 grid gap-2 text-sm">
+        @for (category of catalog.categories; track category.slug) {
+          <li><a [routerLink]="['/c', category.slug]" class="hover:underline">{{ category.name }}</a></li>
+        }
+      </ul>
+    </div>
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Help</p>
+      <ul class="mt-3 grid gap-2 text-sm">
+        <li><a routerLink="/help" fragment="shipping" class="hover:underline">Shipping</a></li>
+        <li><a routerLink="/help" fragment="returns" class="hover:underline">Returns</a></li>
+        <li><a routerLink="/help" fragment="size" class="hover:underline">Size guide</a></li>
+        <li><a routerLink="/help" fragment="contact" class="hover:underline">Contact</a></li>
+        <li><a routerLink="/cart" class="hover:underline">Cart</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Notes</p>
+      @if (joined()) {
+        <p class="mt-3 text-sm">You are on the list. This demo does not send email.</p>
+      } @else {
+        <form class="mt-3 grid gap-2" (submit)="join($event)">
+          <label class="sr-only" for="newsletter">Email</label>
+          <input id="newsletter" type="email" class="field" placeholder="Email address" [value]="email()" (input)="onEmail($event)" />
+          <button type="submit" class="btn btn-dark">Join the list</button>
+        </form>
+      }
+      <p class="mt-3 text-xs text-muted">Try VELORA10 for 10% off, or CLUB15 for 15% off.</p>
+    </div>
+  </div>
+  <div class="border-t border-line">
+    <p class="shell py-4 text-xs text-muted">© {{ year }} VELORA. Fan-inspired colors, not official club merchandise.</p>
+  </div>
+</footer>

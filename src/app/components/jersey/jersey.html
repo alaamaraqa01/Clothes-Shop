@@ -1,0 +1,44 @@
+
+<svg viewBox="0 0 240 280" class="h-full w-full" role="img" [attr.aria-label]="label() + ' jersey'">
+  <ellipse cx="120" cy="262" rx="72" ry="8" fill="#000" opacity="0.08" />
+  <path d="M78 86 30 116l20 52 48-28z" [attr.fill]="secondary()" />
+  <path d="M162 86 210 116l-20 52-48-28z" [attr.fill]="secondary()" />
+  <path d="M70 92 48 128l16 18 22-16z" [attr.fill]="accent()" opacity="0.9" />
+  <path d="M170 92 192 128l-16 18-22-16z" [attr.fill]="accent()" opacity="0.9" />
+  <path d="M78 72c22 30 62 30 84 0l18 150c-34 28-86 28-120 0z" [attr.fill]="primary()" />
+  @if (pattern() === 'stripes') {
+    <path d="M104 96h16l5 112h-22z" [attr.fill]="secondary()" />
+    <path d="M128 96h16l6 112h-22z" [attr.fill]="accent()" opacity="0.95" />
+  }
+  @if (pattern() === 'sash') {
+    <path d="M96 102 156 214l16-10L114 92z" [attr.fill]="accent()" />
+  }
+  <path d="M78 78c20 8 64 8 84 0l6 18c-24 16-72 16-96 0z" [attr.fill]="secondary()" opacity="0.28" />
+  <path d="M102 74c8 24 28 24 36 0-6 14-30 14-36 0z" [attr.fill]="accent()" />
+  <path d="M110 80c5 14 15 14 20 0-4 8-16 8-20 0z" fill="#111" opacity="0.2" />
+  <circle cx="98" cy="128" r="16" fill="#fff" />
+  <circle cx="98" cy="128" r="13" fill="#1a1714" />
+  <text
+    x="98"
+    y="131"
+    text-anchor="middle"
+    fill="#fff"
+    font-size="8"
+    font-weight="700"
+    font-family="Manrope, Segoe UI, sans-serif"
+  >
+    {{ label() }}
+  </text>
+  <rect x="112" y="154" width="64" height="16" rx="2" fill="#fff" opacity="0.94" />
+  <text
+    x="144"
+    y="165"
+    text-anchor="middle"
+    fill="#1a1714"
+    font-size="8"
+    font-weight="700"
+    font-family="Manrope, Segoe UI, sans-serif"
+  >
+    VELORA
+  </text>
+</svg>

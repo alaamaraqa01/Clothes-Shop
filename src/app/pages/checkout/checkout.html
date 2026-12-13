@@ -1,0 +1,134 @@
+
+<section class="shell py-10">
+  <h1 class="font-display text-5xl">Checkout</h1>
+  <p class="mt-2 max-w-xl text-sm text-muted">Demo checkout. Your card number is checked, then discarded. Nothing is charged.</p>
+
+  @if (!cart.ready()) {
+    <p class="mt-8 text-sm text-muted">Loading your cart…</p>
+  } @else if (cart.detailed().length === 0) {
+    <p class="mt-8 text-muted">Your cart is empty.</p>
+    <a routerLink="/" class="btn btn-dark mt-6">Continue shopping</a>
+  } @else {
+    <div class="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
+      <form class="order-2 grid gap-6 lg:order-1" [formGroup]="form" (submit)="submit($event)" novalidate>
+        <fieldset class="grid gap-3">
+          <legend class="font-semibold">Contact and shipping</legend>
+          <label class="grid gap-1 text-sm">
+            Full name
+            <input class="field" formControlName="fullName" autocomplete="name" />
+            @if (invalid('fullName')) { <span class="text-xs text-sale">Enter your name.</span> }
+          </label>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="grid gap-1 text-sm">
+              Email
+              <input class="field" type="email" formControlName="email" autocomplete="email" />
+              @if (invalid('email')) { <span class="text-xs text-sale">Enter a valid email.</span> }
+            </label>
+            <label class="grid gap-1 text-sm">
+              Phone
+              <input class="field" type="tel" formControlName="phone" autocomplete="tel" />
+              @if (invalid('phone')) { <span class="text-xs text-sale">Enter a phone number.</span> }
+            </label>
+          </div>
+          <label class="grid gap-1 text-sm">
+            Address
+            <input class="field" formControlName="address" autocomplete="street-address" />
+            @if (invalid('address')) { <span class="text-xs text-sale">Enter a street address.</span> }
+          </label>
+          <div class="grid gap-3 sm:grid-cols-3">
+            <label class="grid gap-1 text-sm">
+              City
+              <input class="field" formControlName="city" autocomplete="address-level2" />
+              @if (invalid('city')) { <span class="text-xs text-sale">Enter a city.</span> }
+            </label>
+            <label class="grid gap-1 text-sm">
+              Postal code
+              <input class="field" formControlName="postal" autocomplete="postal-code" />
+              @if (invalid('postal')) { <span class="text-xs text-sale">Enter a postal code.</span> }
+            </label>
+            <label class="grid gap-1 text-sm">
+              Country
+              <select class="field" formControlName="country" autocomplete="country-name">
+                <option value="" disabled>Select country</option>
+                @for (country of countries; track country) {
+                  <option [value]="country">{{ country }}</option>
+                }
+              </select>
+              @if (invalid('country')) { <span class="text-xs text-sale">Choose a country.</span> }
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="grid gap-3">
+          <legend class="font-semibold">Payment</legend>
+          <label class="grid gap-1 text-sm">
+            Name on card
+            <input class="field" formControlName="cardName" autocomplete="cc-name" />
+            @if (invalid('cardName')) { <span class="text-xs text-sale">Enter the name on the card.</span> }
+          </label>
+          <label class="grid gap-1 text-sm">
+            Card number
+            <input class="field" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" formControlName="cardNumber" />
+            @if (invalid('cardNumber') || cardError()) { <span class="text-xs text-sale">{{ cardError() || 'Enter a 16-digit card number.' }}</span> }
+          </label>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="grid gap-1 text-sm">
+              Expiry
+              <input class="field" placeholder="MM/YY" autocomplete="cc-exp" formControlName="expiry" />
+              @if (invalid('expiry')) { <span class="text-xs text-sale">Use MM/YY.</span> }
+            </label>
+            <label class="grid gap-1 text-sm">
+              CVC
+              <input class="field" inputmode="numeric" autocomplete="cc-csc" formControlName="cvc" />
+              @if (invalid('cvc')) { <span class="text-xs text-sale">Enter the 3 or 4 digit code.</span> }
+            </label>
+          </div>
+        </fieldset>
+
+        <label class="flex items-start gap-3 text-sm">
+          <input type="checkbox" class="mt-1" formControlName="terms" />
+          <span>I understand this is a demo checkout and no payment will be taken.</span>
+        </label>
+        @if (invalid('terms')) {
+          <p class="text-xs text-sale">Confirm the demo notice to place the order.</p>
+        }
+
+        <button type="submit" class="btn btn-dark w-full sm:w-auto">Place order · {{ total() | money }}</button>
+      </form>
+
+      <aside class="order-1 rounded-3xl border border-line bg-white p-5 lg:sticky lg:top-36 lg:order-2">
+        <h2 class="text-lg font-semibold">Your order</h2>
+        <ul class="mt-4 grid gap-3 text-sm">
+          @for (line of cart.detailed(); track line.productId + line.size + line.color) {
+            <li class="flex justify-between gap-3">
+              <span>{{ line.product.name }} × {{ line.quantity }}</span>
+              <span>{{ line.lineTotal | money }}</span>
+            </li>
+          }
+        </ul>
+        <form class="mt-4 flex gap-2" (submit)="applyPromo($event)">
+          <label class="sr-only" for="promo">Promo code</label>
+          <input id="promo" class="field" placeholder="Promo code" [value]="promoInput()" (input)="onPromo($event)" />
+          <button type="submit" class="btn btn-line shrink-0">Apply</button>
+        </form>
+        @if (promo()) {
+          <p class="mt-2 text-xs text-muted">{{ promo() }} applied.</p>
+        }
+        @if (promoError()) {
+          <p class="mt-2 text-xs text-sale">{{ promoError() }}</p>
+        }
+        <div class="mt-4">
+          <app-shipping-meter [amount]="merchandise()" />
+        </div>
+        <dl class="mt-4 grid gap-2 text-sm">
+          <div class="flex justify-between"><dt>Subtotal</dt><dd>{{ cart.subtotal() | money }}</dd></div>
+          @if (discount()) {
+            <div class="flex justify-between"><dt>Discount</dt><dd>-{{ discount() | money }}</dd></div>
+          }
+          <div class="flex justify-between"><dt>Shipping</dt><dd>{{ shipping() === 0 ? 'Free' : (shipping() | money) }}</dd></div>
+          <div class="flex justify-between border-t border-line pt-2 font-semibold"><dt>Total</dt><dd>{{ total() | money }}</dd></div>
+        </dl>
+      </aside>
+    </div>
+  }
+</section>

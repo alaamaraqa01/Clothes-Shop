@@ -1,0 +1,38 @@
+
+<svg viewBox="0 0 240 280" class="h-full w-full" role="img" [attr.aria-label]="label()">
+  <ellipse cx="120" cy="262" rx="70" ry="8" fill="#000" opacity="0.08" />
+  @switch (category()) {
+    @case ('pants') {
+      <path [attr.fill]="fill()" d="M62 42h116l8 188h-46l-12-96-12 96H54z" />
+      <path d="M116 42h8v188h-8z" fill="#000" opacity="0.08" />
+      <path d="M78 42h84" stroke="#000" stroke-width="4" opacity="0.12" />
+    }
+    @case ('hoodies') {
+      <path [attr.fill]="fill()" d="M120 34c-36 0-46 28-42 46l-28 18 16 48 30-16v112h96V130l30 16 16-48-28-18c4-18-6-46-42-46z" />
+      <path d="M96 78c8 22 40 22 48 0" fill="none" stroke="#fff" stroke-width="6" opacity="0.55" />
+      <path d="M92 150h56v36H92z" fill="#000" opacity="0.1" />
+    }
+    @case ('jackets') {
+      <path [attr.fill]="fill()" d="M78 58c16 18 68 18 84 0l26 22-18 46-22-14v120H92V112L70 126 52 80z" />
+      <path d="M120 70v162" stroke="#fff" stroke-width="3" opacity="0.7" />
+      <path d="M96 64c8 16 40 16 48 0" fill="none" stroke="#111" stroke-width="3" opacity="0.25" />
+      <circle cx="112" cy="108" r="2.2" fill="#111" opacity="0.35" />
+      <circle cx="112" cy="128" r="2.2" fill="#111" opacity="0.35" />
+      <circle cx="112" cy="148" r="2.2" fill="#111" opacity="0.35" />
+    }
+    @case ('shirts') {
+      <path [attr.fill]="fill()" d="M74 70 46 96l22 22 16-14v128h72V104l16 14 22-22-28-26c-14 16-48 16-64 0z" />
+      <path d="M104 70 120 98 136 70 128 108H112z" fill="#fff" opacity="0.35" />
+      <path d="M120 98v128" stroke="#111" stroke-width="2" opacity="0.2" />
+    }
+    @case ('sport') {
+      <path [attr.fill]="fill()" d="M78 64c14 22 70 22 84 0l24 18-22 28-16-12v122H92V98L76 110 54 82z" />
+      <path d="M92 86h56l4 124H88z" fill="#fff" opacity="0.16" />
+      <path d="M108 64c4 16 20 16 24 0" fill="none" stroke="#111" stroke-width="3" opacity="0.2" />
+    }
+    @default {
+      <path [attr.fill]="fill()" d="M78 62c14 24 70 24 84 0l26 20-24 30-16-14v124H92V98L76 112 52 82z" />
+      <path d="M104 70c6 16 26 16 32 0" fill="none" stroke="#fff" stroke-width="5" opacity="0.45" />
+    }
+  }
+</svg>

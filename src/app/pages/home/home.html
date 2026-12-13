@@ -1,0 +1,151 @@
+
+<section class="shell grid gap-4 py-6 lg:grid-cols-12">
+  <a
+    routerLink="/c/football"
+    class="tile-lift relative flex min-h-[540px] flex-col justify-end overflow-hidden rounded-[2rem] bg-[#0e1c18] p-8 text-white lg:col-span-7 lg:min-h-[620px] lg:p-12"
+  >
+    <div class="pointer-events-none absolute inset-x-0 top-4 flex items-end justify-center gap-2 px-4 sm:top-8 sm:gap-6">
+      @for (shirt of heroShirts(); track shirt.id; let i = $index) {
+        <div class="float-shirt h-52 w-28 sm:h-72 sm:w-40" [class.shirt-left]="i === 0" [class.shirt-right]="i === 2" [style.animation-delay.ms]="-i * 900">
+          <app-product-visual [source]="shirt" />
+        </div>
+      }
+    </div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#0e1c18] via-[#0e1c18]/90 to-transparent"></div>
+    <div class="rise relative max-w-xl">
+      <p class="text-xs font-semibold uppercase tracking-[0.22em] text-white/70">Football</p>
+      <h1 class="mt-3 font-display text-5xl leading-[0.95] sm:text-6xl">Club shirts for the teams you actually watch.</h1>
+      <p class="mt-4 max-w-md text-sm leading-6 text-white/75">
+        Real Madrid, Barcelona, and the rest of the top clubs. Home, away, and third, cut for the stands and the street.
+      </p>
+      <span class="btn mt-6 bg-white text-ink">Shop football</span>
+    </div>
+  </a>
+  <div class="grid gap-4 lg:col-span-5">
+    <a routerLink="/c/sport" class="tile-lift flex min-h-64 flex-col justify-between rounded-[2rem] bg-[#d7ebe3] p-8">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-ink/60">Sport</p>
+        <h2 class="mt-2 font-display text-4xl leading-none">Train, run, then leave.</h2>
+      </div>
+      <span class="text-sm font-semibold underline">Shop sport</span>
+    </a>
+    <a routerLink="/c/hoodies" class="tile-lift flex min-h-64 flex-col justify-between rounded-[2rem] bg-[#12161c] p-8 text-white">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">Everyday</p>
+        <h2 class="mt-2 font-display text-4xl leading-none">Hoodies, jackets, and the pieces between.</h2>
+      </div>
+      <span class="text-sm font-semibold underline">Shop hoodies</span>
+    </a>
+  </div>
+</section>
+
+<section class="shell pb-4">
+  <div class="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7">
+    @for (category of catalog.categories; track category.slug) {
+      <a [routerLink]="['/c', category.slug]" class="tile-lift rounded-2xl px-4 py-5" [style.background]="tone(category.slug)">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/50">{{ category.eyebrow }}</p>
+        <p class="mt-2 font-semibold">{{ category.name }}</p>
+      </a>
+    }
+  </div>
+</section>
+
+@if (catalog.failed()) {
+  <p class="shell pb-6 text-sm">The product catalog is unavailable right now. Refresh the page to try again.</p>
+}
+
+<section class="shell py-10">
+  <div class="mb-5 flex items-end justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-muted">Marked down</p>
+      <h2 class="font-display text-4xl">On sale</h2>
+    </div>
+  </div>
+  <div class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+    @for (product of onSale(); track product.id) {
+      <app-product-card [product]="product" />
+    }
+  </div>
+</section>
+
+<section class="shell py-6">
+  <div class="mb-5 flex items-end justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-muted">Top clubs</p>
+      <h2 class="font-display text-4xl">Pick a shirt</h2>
+    </div>
+    <a routerLink="/c/football" class="text-sm font-semibold underline">Shop all</a>
+  </div>
+  <div class="rail">
+    @for (club of catalog.clubs; track club.slug) {
+      <a [routerLink]="['/c/football', club.slug]" class="group w-40 shrink-0">
+            <div class="h-52 overflow-hidden rounded-2xl bg-sand p-3 ring-1 ring-line transition duration-500 group-hover:bg-white">
+          @if (catalog.clubCover(club.slug); as shirt) {
+            <app-product-visual [source]="shirt" class="transition duration-500 group-hover:scale-105" />
+          }
+        </div>
+        <p class="mt-2 text-sm font-semibold">{{ club.name }}</p>
+        <p class="text-xs text-muted">{{ catalog.clubCover(club.slug)?.name }}</p>
+      </a>
+    }
+  </div>
+</section>
+
+<section class="shell py-10">
+  <div class="mb-5 flex items-end justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-muted">Most wanted</p>
+      <h2 class="font-display text-4xl">Bestsellers</h2>
+    </div>
+  </div>
+  <div class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+    @for (product of bestsellers(); track product.id) {
+      <app-product-card [product]="product" />
+    }
+  </div>
+</section>
+
+<section class="shell py-4">
+  <div class="grid items-center gap-6 rounded-[2rem] bg-[#d7ebe3] p-6 md:grid-cols-2 md:p-10">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-ink/60">Sport</p>
+      <h2 class="mt-2 font-display text-4xl">From the warm-up to the walk home.</h2>
+      <p class="mt-3 max-w-md text-sm leading-6 text-muted">Running tees, gym shorts, leggings, and shells. Built for training, not a costume.</p>
+      <a routerLink="/c/sport" class="btn btn-dark mt-6">Shop sport</a>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      @for (product of sportPicks(); track product.id) {
+        <app-product-card [product]="product" />
+      }
+    </div>
+  </div>
+</section>
+
+<section class="shell py-12">
+  <div class="mb-5 flex items-end justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-muted">Just in</p>
+      <h2 class="font-display text-4xl">New this week</h2>
+    </div>
+  </div>
+  <div class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+    @for (product of newest(); track product.id) {
+      <app-product-card [product]="product" />
+    }
+  </div>
+</section>
+
+<section class="shell grid gap-4 pb-4 md:grid-cols-3">
+  <a routerLink="/help" fragment="shipping" class="tile-lift rounded-2xl border border-line bg-white p-5">
+    <p class="font-semibold">Free shipping over $75</p>
+    <p class="mt-1 text-sm text-muted">Otherwise a flat $6.99. Delivered as a demo order on this device.</p>
+  </a>
+  <a routerLink="/help" fragment="returns" class="tile-lift rounded-2xl border border-line bg-white p-5">
+    <p class="font-semibold">30-day returns</p>
+    <p class="mt-1 text-sm text-muted">Unworn pieces, tags on. The help page explains how a real return would work.</p>
+  </a>
+  <a routerLink="/help" fragment="size" class="tile-lift rounded-2xl border border-line bg-white p-5">
+    <p class="font-semibold">Size guide</p>
+    <p class="mt-1 text-sm text-muted">Tops run true. Pants are listed by waist. Check the chart before you buy.</p>
+  </a>
+</section>

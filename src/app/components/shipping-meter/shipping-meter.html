@@ -1,0 +1,9 @@
+
+@if (remaining() > 0) {
+  <p class="text-sm">Add <strong>{{ remaining() | money }}</strong> more for free shipping.</p>
+} @else {
+  <p class="text-sm font-medium">Free shipping is unlocked.</p>
+}
+<div class="mt-2 h-1.5 overflow-hidden rounded-full bg-sand">
+  <div class="h-full rounded-full bg-ink" [style.width.%]="progress()"></div>
+</div>

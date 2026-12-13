@@ -1,0 +1,46 @@
+
+@if (ui.cartOpen()) {
+  <div class="fixed inset-0 z-50">
+    <button type="button" class="absolute inset-0 bg-black/40" aria-label="Close cart" (click)="ui.closeCart()"></button>
+    <aside class="absolute inset-y-0 right-0 flex w-[min(100%,26rem)] flex-col bg-paper shadow-2xl">
+      <div class="flex items-center justify-between border-b border-line px-5 py-4">
+        <h2 class="text-lg font-semibold">Cart <span class="text-muted">({{ cart.count() }})</span></h2>
+        <button type="button" class="grid h-10 w-10 place-items-center" (click)="ui.closeCart()" aria-label="Close cart">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      @if (cart.detailed().length === 0) {
+        <div class="flex flex-1 flex-col items-start justify-center px-5">
+          <p class="font-display text-3xl">Your cart is empty.</p>
+          <p class="mt-2 text-sm text-muted">Club shirts, hoodies, and the rest of the rail are one click away.</p>
+          <a routerLink="/" class="btn btn-dark mt-6" (click)="ui.closeCart()">Continue shopping</a>
+        </div>
+      } @else {
+        <div class="flex-1 space-y-5 overflow-y-auto px-5 py-5">
+          @for (line of cart.detailed(); track line.productId + line.size + line.color) {
+            <app-cart-line [line]="line" />
+          }
+        </div>
+        <div class="border-t border-line px-5 py-4">
+          <app-shipping-meter />
+          <div class="mt-4 flex items-center justify-between text-sm">
+            <span>Subtotal</span>
+            <span class="font-semibold">{{ cart.subtotal() | money }}</span>
+          </div>
+          <p class="mt-1 text-xs text-muted">
+            Shipping
+            @if (shipping() === 0) {
+              is free
+            } @else {
+              is {{ shipping() | money }} at checkout
+            }
+          </p>
+          <a routerLink="/checkout" class="btn btn-dark mt-4 w-full">Checkout</a>
+          <a routerLink="/cart" class="btn btn-line mt-2 w-full" (click)="ui.closeCart()">View cart</a>
+        </div>
+      }
+    </aside>
+  </div>
+}

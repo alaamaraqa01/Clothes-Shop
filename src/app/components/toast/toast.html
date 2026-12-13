@@ -1,0 +1,12 @@
+
+@if (toast.message(); as message) {
+  <div class="fixed inset-x-0 top-3 z-[70] flex justify-center px-4">
+    <button
+      type="button"
+      class="w-[min(92vw,24rem)] rounded-full bg-ink px-4 py-3 text-sm font-medium text-white shadow-lg"
+      (click)="toast.dismiss()"
+    >
+      {{ message }}
+    </button>
+  </div>
+}

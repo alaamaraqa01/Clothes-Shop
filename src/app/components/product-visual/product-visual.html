@@ -1,0 +1,25 @@
+
+@if (showPhoto()) {
+  <img
+    [src]="source().image"
+    [alt]="source().name"
+    class="h-full w-full object-contain"
+    referrerpolicy="no-referrer"
+    decoding="async"
+    (error)="failed.set(true)"
+  />
+} @else if (source().kit; as kit) {
+  <div class="flex h-full w-full items-center justify-center p-[9%]">
+    <app-jersey
+      [primary]="kit.primary"
+      [secondary]="kit.secondary"
+      [accent]="kit.accent"
+      [label]="kit.label"
+      [pattern]="kit.pattern"
+    />
+  </div>
+} @else {
+  <div class="flex h-full w-full items-center justify-center p-[12%]">
+    <app-garment [category]="source().category ?? 't-shirts'" [fill]="fill()" [label]="source().name" />
+  </div>
+}
